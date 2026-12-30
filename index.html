@@ -57,80 +57,44 @@
             perspective: 1100px;
         }
 
-        /* Caixa 3D escura no estilo da imagem de referência */
+        /* Cartão de visualização 3D da caixa do Atari 2600 */
         .cartridge-wrapper {
             width: 100%;
-            padding: 28px 18px 18px 18px;
+            padding: 24px 18px 16px 18px;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: radial-gradient(circle at 75% 85%, rgba(255,255,255,0.08), rgba(0,0,0,0.45) 70%);
             transform-style: preserve-3d;
             transition: transform 0.12s ease-out;
             cursor: pointer;
         }
 
-        .case-3d {
+        .box-3d {
             position: relative;
-            width: 268px;
-            height: 368px;
-            border-radius: 14px;
-            background: linear-gradient(145deg, #1b1d1c 0%, #101211 55%, #171918 100%);
-            border: 1px solid rgba(255,255,255,0.09);
-            box-shadow:
-                -10px 14px 26px rgba(0,0,0,0.8),
-                0 24px 45px rgba(0,0,0,0.9),
-                inset 1px 1px 0 rgba(255,255,255,0.08);
+            width: 250px;
+            aspect-ratio: 3 / 4;
+            transform-style: preserve-3d;
+            transform: translateZ(30px);
+            filter: drop-shadow(0 16px 32px rgba(0,0,0,0.8));
+            user-select: none;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #161a17;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
-            transform: translateZ(26px);
-            user-select: none;
         }
 
-        /* Faixa panorâmica da capa (verso + lombada + frente) */
-        .case-wrap-band {
-            position: relative;
-            width: 100%;
-            height: 56%;
-            overflow: hidden;
-            background: #239e46;
-            box-shadow:
-                inset 0 2px 6px rgba(0,0,0,0.35),
-                inset 0 -2px 6px rgba(0,0,0,0.45),
-                0 6px 18px rgba(0,0,0,0.55);
-        }
-
-        .case-wrap-band img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
+        .box-3d img {
             display: block;
-            filter: contrast(1.04) saturate(1.06);
-        }
-
-        /* Brilho lateral do estojo (igual ao canto direito da referência) */
-        .case-3d::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 18px;
+            width: 100%;
             height: 100%;
-            background: linear-gradient(
-                90deg,
-                rgba(255,255,255,0.02),
-                rgba(255,255,255,0.16) 65%,
-                rgba(255,255,255,0.04)
-            );
-            pointer-events: none;
-            z-index: 4;
+            object-fit: contain;
+            border-radius: 10px;
         }
 
-        /* Reflexo diagonal ao passar o rato / tocar */
-        .case-3d::after {
+        /* Efeito de brilho/reflexo dinâmico */
+        .box-3d::after {
             content: '';
             position: absolute;
             top: 0;
@@ -140,16 +104,17 @@
             background: linear-gradient(
                 90deg,
                 transparent,
-                rgba(255,255,255,0.18),
+                rgba(255,255,255,0.22),
                 transparent
             );
-            transform: skewX(-20deg);
+            transform: skewX(-22deg);
             transition: left 0.65s ease;
             pointer-events: none;
-            z-index: 5;
+            z-index: 3;
+            border-radius: 10px;
         }
 
-        .case-3d:hover::after {
+        .box-3d:hover::after {
             left: 170%;
         }
 
@@ -284,9 +249,8 @@
         }
 
         @media (max-width: 400px) {
-            .case-3d {
-                width: 224px;
-                height: 314px;
+            .box-3d {
+                width: 215px;
             }
 
             #game-card {
@@ -305,15 +269,13 @@
 
     <div id="game-card">
 
-        <!-- Capa 3D estilo estojo com faixa panorâmica -->
+        <!-- Caixa do Jogo em 3D do Atari 2600 -->
         <div class="cartridge-wrapper" id="cartridge3d">
-            <div class="case-3d">
-                <div class="case-wrap-band">
-                    <img
-                        id="cover-img"
-                        alt="Enduro - Capa panorâmica Atari 2600"
-                    >
-                </div>
+            <div class="box-3d">
+                <img
+                    id="cover-img"
+                    alt="Caixa 3D Original Atari 2600 - Enduro (Activision)"
+                >
             </div>
         </div>
 
@@ -355,10 +317,10 @@
     </div>
 
     <script>
-        /* Capa panorâmica do Enduro (com fallback) */
+        /* Imagem da caixa original do Atari 2600 em 3D */
         const COVER_CANDIDATES = [
-            'pixelcover.com.br_enduro_29_1.jpg',
-            'image_dcc452.png'
+            'attachment_980d7b_4.jpg',
+            '7fe15dcd30c6.jpg'
         ];
 
         const coverImg = document.getElementById('cover-img');
@@ -376,7 +338,7 @@
 
         loadCover();
 
-        /* Efeito 3D interativo do estojo */
+        /* Efeito 3D interativo */
         const card = document.getElementById('game-card');
         const cartridge = document.getElementById('cartridge3d');
 
@@ -385,11 +347,11 @@
             const x = e.clientX - rect.left - rect.width / 2;
             const y = e.clientY - rect.top - rect.height / 2;
 
-            const rotateX = (-y / 14).toFixed(2);
-            const rotateY = (x / 14).toFixed(2);
+            const rotateX = (-y / 12).toFixed(2);
+            const rotateY = (x / 12).toFixed(2);
 
             cartridge.style.transform =
-                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
         });
 
         card.addEventListener('mouseleave', () => {
