@@ -72,6 +72,7 @@
         .atari-original-cart {
             position: relative;
             width: 280px;
+            min-height: 250px;
             border-radius: 14px;
             overflow: hidden;
             background: #111;
@@ -271,9 +272,27 @@
     </div>
 
     <script>
-        /* Imagem do cartucho original Atari */
-        const COVER_FILE = 'image_11e04b.jpg';
-        document.getElementById('cover-img').src = './' + encodeURI(COVER_FILE);
+        /* Imagem do cartucho original Atari (com fallback de nomes) */
+        const COVER_CANDIDATES = [
+            'Gemini_Generated_Image_a35b878d3daa9cad.jpeg',
+            'image_11e04b.jpg',
+            'pixelcover.com.br_enduro_29_1.jpg'
+        ];
+
+        const coverImg = document.getElementById('cover-img');
+        let coverIdx = 0;
+
+        function loadCover() {
+            if (coverIdx >= COVER_CANDIDATES.length) return;
+            coverImg.src = './' + encodeURI(COVER_CANDIDATES[coverIdx]);
+        }
+
+        coverImg.addEventListener('error', () => {
+            coverIdx += 1;
+            loadCover();
+        });
+
+        loadCover();
 
         /* Efeito 3D do cartucho */
         const card = document.getElementById('game-card');
