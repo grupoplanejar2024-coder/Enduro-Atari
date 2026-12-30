@@ -15,7 +15,7 @@
             padding: 0;
             width: 100%;
             min-height: 100%;
-            background-color: #0b110d;
+            background-color: #121212;
             color: #fff;
             font-family: Arial, sans-serif;
             display: flex;
@@ -26,26 +26,16 @@
             position: relative;
         }
 
-        /* Fundo temático desfocado com a arte do jogo */
         .theme-bg {
             position: fixed;
             inset: -24px;
             background-position: center;
             background-size: cover;
             background-repeat: no-repeat;
-            filter: blur(18px) saturate(1.25) brightness(0.42);
+            filter: blur(18px) saturate(1.2) brightness(0.32);
             transform: scale(1.08);
             z-index: 0;
             pointer-events: none;
-        }
-
-        .theme-bg::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(circle at 50% 25%, rgba(47, 177, 78, 0.22), transparent 55%),
-                linear-gradient(180deg, rgba(10, 15, 11, 0.65) 0%, rgba(10, 13, 11, 0.92) 100%);
         }
 
         header {
@@ -55,20 +45,18 @@
             width: 100%;
             text-align: center;
             padding: 15px;
-            background: rgba(24, 28, 25, 0.85);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: #1e1e1e;
             z-index: 5;
         }
 
         .badge {
-            background: #2b332d;
+            background: #333333;
             color: #fff;
             padding: 4px 12px;
             border-radius: 20px;
             font-weight: bold;
             font-size: 14px;
-            border: 1px solid rgba(47, 177, 78, 0.5);
+            border: 1px solid #555;
         }
 
         #game-card {
@@ -76,116 +64,165 @@
             z-index: 2;
             width: 100%;
             max-width: 460px;
-            margin: 84px 20px 28px 20px;
-            background: rgba(24, 28, 25, 0.84);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
+            margin: 80px 20px 20px 20px;
+            background: #1e1e1e;
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.78);
-            perspective: 1100px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            perspective: 1000px;
         }
 
-        /* Área da capa flutuante 3D */
+        /* Cartucho 3D Atari 2600 (mesma lógica do modelo Kubo Touch) */
         .cartridge-wrapper {
             width: 100%;
-            padding: 28px 18px 22px 18px;
+            padding: 24px 14px 16px 14px;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: radial-gradient(circle at 50% 35%, rgba(47, 177, 78, 0.16), rgba(0, 0, 0, 0.35) 75%);
             transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
             cursor: pointer;
         }
 
-        .float-stage {
-            transform-style: preserve-3d;
-            transition: transform 0.14s ease-out;
-            animation: floatBox 4.2s ease-in-out infinite;
-        }
-
-        .cartridge-wrapper:hover .float-stage {
-            animation-play-state: paused;
-        }
-
-        @keyframes floatBox {
-            0%, 100% {
-                transform: translateY(0px) rotateZ(-0.6deg);
-            }
-            50% {
-                transform: translateY(-12px) rotateZ(0.8deg);
-            }
-        }
-
-        .box-3d {
-            position: relative;
+        .atari-cart {
             width: 248px;
-            aspect-ratio: 3 / 4;
-            transform-style: preserve-3d;
-            transform: translateZ(30px);
-            filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.85));
+            height: 236px;
+            position: relative;
+            transform: translateZ(20px);
+            filter: drop-shadow(0 16px 22px rgba(0,0,0,0.85));
             user-select: none;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #161a17;
-            border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
-        .box-3d img {
-            display: block;
+        .atari-rail {
+            position: absolute;
+            top: 52px;
+            width: 6px;
+            height: 162px;
+            background: linear-gradient(180deg, #32353b 0%, #141517 100%);
+            z-index: 1;
+        }
+
+        .atari-rail.left {
+            left: -4px;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .atari-rail.right {
+            right: -4px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .atari-grip {
+            position: relative;
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(180deg, #2d3035 0%, #191a1c 68%, #101113 100%);
+            border-top: 2px solid #4c5057;
+            border-left: 2px solid #3c4046;
+            border-right: 2px solid #0b0c0d;
+            border-radius: 10px 10px 2px 2px;
+            padding: 8px 14px 0 14px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.08);
+            z-index: 2;
+        }
+
+        .atari-grip-ribs {
+            width: 100%;
+            height: 100%;
+            border-radius: 5px 5px 0 0;
+            background: repeating-linear-gradient(
+                90deg,
+                #121315 0px,
+                #121315 5px,
+                #2c2f34 5px,
+                #2c2f34 9px
+            );
+            border-top: 1px solid #090a0b;
+        }
+
+        .atari-body {
+            position: relative;
+            width: 100%;
+            height: 162px;
+            background: linear-gradient(180deg, #232529 0%, #17181b 55%, #101113 100%);
+            border-left: 2px solid #373a40;
+            border-right: 2px solid #090a0b;
+            border-bottom: 2px solid #08090a;
+            padding: 12px 14px 10px 14px;
+            box-shadow:
+                inset 0 2px 3px rgba(255,255,255,0.07),
+                inset 0 -4px 8px rgba(0,0,0,0.65);
+            z-index: 2;
+        }
+
+        .atari-label-box {
+            position: relative;
+            width: 100%;
+            height: 124px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #0d1610;
+            border: 1px solid #444850;
+            box-shadow:
+                0 2px 5px rgba(0,0,0,0.65),
+                inset 0 0 0 1px rgba(255,255,255,0.14);
+        }
+
+        .atari-label-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 12px;
+            object-position: center;
+            display: block;
+            filter: contrast(1.04) saturate(1.06);
         }
 
-        .box-3d::after {
+        .atari-label-box::after {
             content: '';
             position: absolute;
             top: 0;
-            left: -130%;
+            left: -120%;
             width: 65%;
             height: 100%;
             background: linear-gradient(
                 90deg,
                 transparent,
-                rgba(255, 255, 255, 0.24),
+                rgba(255,255,255,0.24),
                 transparent
             );
-            transform: skewX(-22deg);
-            transition: left 0.65s ease;
-            pointer-events: none;
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
             z-index: 3;
-        }
-
-        .box-3d:hover::after {
-            left: 170%;
-        }
-
-        /* Sombra projetada que acompanha a flutuação */
-        .float-shadow {
-            width: 175px;
-            height: 20px;
-            margin-top: 16px;
-            border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
-            filter: blur(5px);
-            animation: shadowPulse 4.2s ease-in-out infinite;
             pointer-events: none;
         }
 
-        @keyframes shadowPulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 0.75;
-            }
-            50% {
-                transform: scale(0.82);
-                opacity: 0.45;
-            }
+        .atari-cart:hover .atari-label-box::after {
+            left: 160%;
         }
 
+        .atari-pcb-lip {
+            width: 214px;
+            height: 22px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #161719 0%, #0b0c0d 100%);
+            border-left: 2px solid #2b2d31;
+            border-right: 2px solid #2b2d31;
+            border-bottom: 2px solid #050506;
+            border-radius: 0 0 5px 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+        }
+
+        .atari-pcb-notch {
+            width: 14px;
+            height: 7px;
+            background: #2f3238;
+            border-radius: 1px;
+        }
+
+        /* Informações */
         .content {
             padding: 20px;
         }
@@ -193,8 +230,8 @@
         h1 {
             margin: 0 0 10px 0;
             font-size: 22px;
-            color: #38d15c;
-            text-shadow: 0 2px 8px rgba(47, 177, 78, 0.35);
+            color: #2fb14e;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
         }
 
         .meta-info {
@@ -203,19 +240,19 @@
             gap: 10px;
             margin-bottom: 15px;
             font-size: 13px;
-            color: #b7c4ba;
+            color: #aaa;
         }
 
         .description {
             font-size: 14px;
             line-height: 1.5;
-            color: #e4ece6;
+            color: #ddd;
             margin-bottom: 15px;
         }
 
         .details {
             font-size: 13px;
-            color: #c2cdc5;
+            color: #bbb;
             margin-bottom: 20px;
         }
 
@@ -224,13 +261,14 @@
             margin: 0;
         }
 
+        /* Botão jogar */
         .btn-play {
             display: block;
             width: 100%;
             padding: 16px;
             background: #279641;
             color: #fff;
-            border: 1px solid #38d15c;
+            border: 1px solid #2fb14e;
             border-radius: 8px;
             font-weight: bold;
             font-size: 18px;
@@ -315,8 +353,8 @@
         }
 
         @media (max-width: 400px) {
-            .box-3d {
-                width: 212px;
+            .atari-cart {
+                transform: scale(0.86) translateZ(20px);
             }
 
             #game-card {
@@ -329,7 +367,6 @@
 
 <body>
 
-    <!-- Fundo temático da capa -->
     <div class="theme-bg" id="theme-bg"></div>
 
     <header id="header-bar">
@@ -338,36 +375,50 @@
 
     <div id="game-card">
 
+        <!-- Cartucho Atari 2600 -->
         <div class="cartridge-wrapper" id="cartridge3d">
-            <div class="float-stage" id="floatStage">
-                <div class="box-3d">
-                    <img
-                        id="cover-img"
-                        alt="Caixa 3D Original Atari 2600 - Enduro (Activision)"
-                    >
+            <div class="atari-cart">
+                <div class="atari-rail left"></div>
+                <div class="atari-rail right"></div>
+
+                <div class="atari-grip">
+                    <div class="atari-grip-ribs"></div>
+                </div>
+
+                <div class="atari-body">
+                    <div class="atari-label-box">
+                        <img
+                            id="cover-img"
+                            alt="Capa Enduro - Atari 2600"
+                        >
+                    </div>
+                </div>
+
+                <div class="atari-pcb-lip">
+                    <div class="atari-pcb-notch"></div>
+                    <div class="atari-pcb-notch"></div>
                 </div>
             </div>
-            <div class="float-shadow"></div>
         </div>
 
+        <!-- Informações do jogo -->
         <div class="content">
 
-            <h1>Enduro</h1>
+            <h1>Enduro (AX-026)</h1>
 
             <div class="meta-info">
                 <span>🎮 1 Jogador</span>
                 <span>🕹️ Atari 2600</span>
-                <span>🏁 Activision (AX-026)</span>
+                <span>🏁 Activision</span>
             </div>
 
             <p class="description">
-                O lendário clássico de corrida de resistência do Atari 2600! Pilota sob condições dinâmicas do amanhecer até à noite, cruzando desertos, pistas de gelo e forte nevoeiro.
+                Encara um circuito de resistência do amanhecer até à noite, atravessando desertos, estradas geladas, curvas fechadas e nevoeiro sem linha de chegada.
             </p>
 
             <div class="details">
                 <ul>
                     <li><strong>🕹️ Género:</strong> Corrida / Endurance</li>
-                    <li><strong>📅 Lançamento:</strong> 1983</li>
                 </ul>
             </div>
 
@@ -379,6 +430,7 @@
         </div>
     </div>
 
+    <!-- Tela limpa do jogo -->
     <div id="game-container">
         <button id="exit-emulator-btn" type="button">← Voltar</button>
         <div id="game"></div>
@@ -386,13 +438,10 @@
     </div>
 
     <script>
-        /* Prioriza o ficheiro presente no repositório Enduro-Atari */
+        /* Capa do jogo com fallback para os arquivos presentes no repositório */
         const COVER_CANDIDATES = [
             'Gemini_Generated_Image_b37cd8f9737eb3ff.jpeg',
-            'Gemini_Generated_Image_b37cd8f9737eb3ff.jpg',
-            'pixelcover.com.br_enduro_29_1.jpg',
-            'attachment_980d7b_4.jpg',
-            '7fe15dcd30c6.jpg'
+            'pixelcover.com.br_enduro_29_1.jpg'
         ];
 
         const coverImg = document.getElementById('cover-img');
@@ -401,10 +450,7 @@
         let coverIdx = 0;
 
         function loadCover() {
-            if (coverIdx >= COVER_CANDIDATES.length) {
-                cardStatus.textContent = 'Capa não encontrada na raiz do repositório.';
-                return;
-            }
+            if (coverIdx >= COVER_CANDIDATES.length) return;
             const encoded = './' + encodeURI(COVER_CANDIDATES[coverIdx]);
             coverImg.src = encoded;
             themeBg.style.backgroundImage = `url("${encoded}")`;
@@ -417,27 +463,33 @@
 
         loadCover();
 
-        /* Efeito 3D interativo + flutuação */
-        const wrapper = document.getElementById('cartridge3d');
-        const floatStage = document.getElementById('floatStage');
+        /* Efeito 3D do cartucho */
+        const card = document.getElementById('game-card');
+        const cartridge = document.getElementById('cartridge3d');
 
-        wrapper.addEventListener('mousemove', (e) => {
-            const rect = wrapper.getBoundingClientRect();
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
             const x = e.clientX - rect.left - rect.width / 2;
             const y = e.clientY - rect.top - rect.height / 2;
 
-            const rotateX = (-y / 11).toFixed(2);
-            const rotateY = (x / 11).toFixed(2);
+            const rotateX = (-y / 14).toFixed(2);
+            const rotateY = (x / 14).toFixed(2);
 
-            floatStage.style.transform =
-                `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+            cartridge.style.transform =
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
         });
 
-        wrapper.addEventListener('mouseleave', () => {
-            floatStage.style.transform = '';
+        card.addEventListener('mouseleave', () => {
+            cartridge.style.transform =
+                `rotateX(0deg) rotateY(0deg) scale(1)`;
+            cartridge.style.transition = 'transform 0.5s ease';
         });
 
-        /* Configuração do EmulatorJS */
+        card.addEventListener('mouseenter', () => {
+            cartridge.style.transition = 'none';
+        });
+
+        /* Configuração dos ficheiros do repositório */
         const ROM_CANDIDATES = [
             'Enduro (1983) (Activision) [!].a26',
             'Enduro.a26',
