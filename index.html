@@ -26,7 +26,7 @@
         }
 
         header {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
@@ -78,7 +78,10 @@
             filter: drop-shadow(0 16px 32px rgba(0,0,0,0.85));
             user-select: none;
             border-radius: 8px;
-            transition: filter 0.2s ease;
+            background: #161a17;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .box-3d-container img {
@@ -86,9 +89,9 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            border-radius: 8px;
         }
 
-        /* Reflexo luminoso ao inclinar */
         .box-3d-container::after {
             content: '';
             position: absolute;
@@ -113,7 +116,6 @@
             left: 170%;
         }
 
-        /* Informações do jogo */
         .content {
             padding: 20px;
         }
@@ -152,7 +154,6 @@
             margin: 0;
         }
 
-        /* Botão jogar */
         .btn-play {
             display: block;
             width: 100%;
@@ -162,4 +163,310 @@
             border: 1px solid #2fb14e;
             border-radius: 8px;
             font-weight: bold;
-            font-
+            font-size: 18px;
+            cursor: pointer;
+            text-align: center;
+            outline: none;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-play:hover {
+            background: #1f7d35;
+            transform: translateY(-2px);
+        }
+
+        .btn-play:active {
+            background: #186429;
+            transform: translateY(0);
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #f39c12;
+            min-height: 18px;
+            word-break: break-word;
+        }
+
+        /* Emulador */
+        #game-container {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 99999;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #exit-emulator-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 100000;
+            background: rgba(30, 30, 30, 0.88);
+            color: #fff;
+            border: 1px solid #666;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #emulator-status {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100000;
+            background: rgba(20, 20, 20, 0.92);
+            color: #f1f5f2;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 13px;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        @media (max-width: 400px) {
+            .box-3d-container {
+                width: 210px;
+            }
+
+            #game-card {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="header-bar">
+        <span class="badge">KUBO TOUCH</span>
+    </header>
+
+    <div id="game-card">
+
+        <!-- Caixa 3D do Jogo Atari 2600 -->
+        <div class="cartridge-wrapper" id="cartridge3d">
+            <div class="box-3d-container">
+                <img
+                    id="cover-img"
+                    alt="Caixa 3D Original Atari 2600 - Enduro (Activision)"
+                >
+            </div>
+        </div>
+
+        <!-- Informações do jogo -->
+        <div class="content">
+
+            <h1>Enduro</h1>
+
+            <div class="meta-info">
+                <span>🎮 1 Jogador</span>
+                <span>🕹️ Atari 2600</span>
+                <span>🏁 Activision (AX-026)</span>
+            </div>
+
+            <p class="description">
+                O lendário clássico de corrida de resistência do Atari 2600! Pilota sob condições dinâmicas do amanhecer até à noite, cruzando desertos, pistas de gelo e forte nevoeiro.
+            </p>
+
+            <div class="details">
+                <ul>
+                    <li><strong>🕹️ Género:</strong> Corrida / Endurance</li>
+                    <li><strong>📅 Lançamento:</strong> 1983</li>
+                </ul>
+            </div>
+
+            <button id="play-btn" class="btn-play">
+                JOGAR AGORA
+            </button>
+            <div id="card-status" class="status-msg"></div>
+
+        </div>
+    </div>
+
+    <!-- Tela limpa do jogo -->
+    <div id="game-container">
+        <button id="exit-emulator-btn" type="button">← Voltar</button>
+        <div id="game"></div>
+        <div id="emulator-status">A iniciar emulador...</div>
+    </div>
+
+    <script>
+        /* Imagem da caixa 3D do Atari 2600 (com fallback) */
+        const COVER_CANDIDATES = [
+            'watermarked_img_14086233372649595731.png',
+            'Gemini_Generated_Image_b37cd8f9737eb3ff.jpeg',
+            'watermarked_img_3019033087139677940.jpg',
+            'pixelcover.com.br_enduro_29_1.jpg'
+        ];
+
+        const coverImg = document.getElementById('cover-img');
+        let coverIdx = 0;
+
+        function loadCover() {
+            if (coverIdx >= COVER_CANDIDATES.length) return;
+            coverImg.src = './' + encodeURI(COVER_CANDIDATES[coverIdx]);
+        }
+
+        coverImg.addEventListener('error', () => {
+            coverIdx += 1;
+            loadCover();
+        });
+
+        loadCover();
+
+        /* Efeito 3D interativo da caixa */
+        const card = document.getElementById('game-card');
+        const cartridge = document.getElementById('cartridge3d');
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+
+            const rotateX = (-y / 12).toFixed(2);
+            const rotateY = (x / 12).toFixed(2);
+
+            cartridge.style.transform =
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            cartridge.style.transform =
+                `rotateX(0deg) rotateY(0deg) scale(1)`;
+            cartridge.style.transition = 'transform 0.5s ease';
+        });
+
+        card.addEventListener('mouseenter', () => {
+            cartridge.style.transition = 'none';
+        });
+
+        /* Configuração do EmulatorJS */
+        const ROM_CANDIDATES = [
+            'Enduro (1983) (Activision) [!].a26',
+            'Enduro.a26',
+            'enduro.bin'
+        ];
+
+        const CDN_BASES = [
+            'https://cdn.emulatorjs.org/stable/data/',
+            'https://cdn.emulatorjs.org/latest/data/'
+        ];
+
+        function setEmulatorStatus(msg) {
+            const el = document.getElementById('emulator-status');
+            if (el) el.textContent = msg;
+        }
+
+        async function resolveRomFile() {
+            for (const candidate of ROM_CANDIDATES) {
+                const url = './' + encodeURI(candidate);
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (res.ok) {
+                        return candidate;
+                    }
+                } catch (_) {
+                    // Continua para o próximo candidato
+                }
+            }
+            return null;
+        }
+
+        async function launchEmulator(coreName = 'atari2600', cdnIndex = 0) {
+            const cardStatus = document.getElementById('card-status');
+            cardStatus.textContent = 'A verificar ficheiro da ROM...';
+
+            const foundRom = await resolveRomFile();
+            if (!foundRom) {
+                cardStatus.textContent =
+                    'ROM não encontrada no repositório. Confirma se "Enduro (1983) (Activision) [!].a26" está na mesma pasta do index.html.';
+                return;
+            }
+            cardStatus.textContent = '';
+
+            document.getElementById('header-bar').style.display = 'none';
+            document.getElementById('game-card').style.display = 'none';
+
+            const container = document.getElementById('game-container');
+            const gameDiv = document.getElementById('game');
+            container.style.display = 'block';
+            gameDiv.innerHTML = '';
+            setEmulatorStatus(`A carregar ROM (${foundRom}) e core ${coreName}...`);
+
+            const oldLoader = document.getElementById('ejs-loader-script');
+            if (oldLoader) oldLoader.remove();
+
+            Object.keys(window).forEach((key) => {
+                if (key.startsWith('EJS_')) {
+                    delete window[key];
+                }
+            });
+
+            window.EJS_player = '#game';
+            window.EJS_core = coreName;
+            window.EJS_gameName = 'Enduro';
+            window.EJS_color = '#2fb14e';
+            window.EJS_startOnLoaded = true;
+            window.EJS_pathtodata = CDN_BASES[cdnIndex] || CDN_BASES[0];
+            window.EJS_gameUrl = './' + encodeURI(foundRom);
+            window.EJS_onGameStart = () => {
+                const statusEl = document.getElementById('emulator-status');
+                if (statusEl) statusEl.style.display = 'none';
+            };
+
+            const script = document.createElement('script');
+            script.id = 'ejs-loader-script';
+            script.src = window.EJS_pathtodata + 'loader.js';
+            script.async = true;
+
+            script.onload = () => {
+                setEmulatorStatus('Loader carregado. A aguardar arranque do jogo...');
+            };
+
+            script.onerror = () => {
+                if (cdnIndex + 1 < CDN_BASES.length) {
+                    setEmulatorStatus('CDN principal falhou, a tentar alternativa...');
+                    launchEmulator(coreName, cdnIndex + 1);
+                } else {
+                    setEmulatorStatus('Erro ao carregar o EmulatorJS a partir da CDN.');
+                }
+            };
+
+            document.body.appendChild(script);
+        }
+
+        document.getElementById('play-btn').addEventListener('click', function() {
+            launchEmulator('atari2600', 0);
+        });
+
+        document.getElementById('exit-emulator-btn').addEventListener('click', function() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('header-bar').style.display = 'block';
+            document.getElementById('game-card').style.display = 'block';
+        });
+    </script>
+
+</body>
+</html>
