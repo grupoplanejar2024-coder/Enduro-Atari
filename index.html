@@ -54,45 +54,83 @@
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-            perspective: 1000px;
+            perspective: 1100px;
         }
 
-        /* Caixa 3D Atari 2600 */
+        /* Caixa 3D escura no estilo da imagem de referência */
         .cartridge-wrapper {
             width: 100%;
-            padding: 24px 18px 16px 18px;
+            padding: 28px 18px 18px 18px;
             display: flex;
             justify-content: center;
             align-items: center;
+            background: radial-gradient(circle at 75% 85%, rgba(255,255,255,0.08), rgba(0,0,0,0.45) 70%);
             transform-style: preserve-3d;
             transition: transform 0.12s ease-out;
             cursor: pointer;
         }
 
-        .box-3d-container {
+        .case-3d {
             position: relative;
-            width: 250px;
-            aspect-ratio: 3 / 4;
-            transform-style: preserve-3d;
-            transform: translateZ(30px);
-            filter: drop-shadow(0 16px 32px rgba(0,0,0,0.85));
-            user-select: none;
-            border-radius: 8px;
-            background: #161a17;
+            width: 268px;
+            height: 368px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #1b1d1c 0%, #101211 55%, #171918 100%);
+            border: 1px solid rgba(255,255,255,0.09);
+            box-shadow:
+                -10px 14px 26px rgba(0,0,0,0.8),
+                0 24px 45px rgba(0,0,0,0.9),
+                inset 1px 1px 0 rgba(255,255,255,0.08);
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
+            transform: translateZ(26px);
+            user-select: none;
         }
 
-        .box-3d-container img {
-            display: block;
+        /* Faixa panorâmica da capa (verso + lombada + frente) */
+        .case-wrap-band {
+            position: relative;
+            width: 100%;
+            height: 56%;
+            overflow: hidden;
+            background: #239e46;
+            box-shadow:
+                inset 0 2px 6px rgba(0,0,0,0.35),
+                inset 0 -2px 6px rgba(0,0,0,0.45),
+                0 6px 18px rgba(0,0,0,0.55);
+        }
+
+        .case-wrap-band img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
-            border-radius: 8px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            filter: contrast(1.04) saturate(1.06);
         }
 
-        .box-3d-container::after {
+        /* Brilho lateral do estojo (igual ao canto direito da referência) */
+        .case-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 18px;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0.02),
+                rgba(255,255,255,0.16) 65%,
+                rgba(255,255,255,0.04)
+            );
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* Reflexo diagonal ao passar o rato / tocar */
+        .case-3d::after {
             content: '';
             position: absolute;
             top: 0;
@@ -102,20 +140,20 @@
             background: linear-gradient(
                 90deg,
                 transparent,
-                rgba(255,255,255,0.22),
+                rgba(255,255,255,0.18),
                 transparent
             );
-            transform: skewX(-22deg);
+            transform: skewX(-20deg);
             transition: left 0.65s ease;
             pointer-events: none;
-            z-index: 3;
-            border-radius: 8px;
+            z-index: 5;
         }
 
-        .box-3d-container:hover::after {
+        .case-3d:hover::after {
             left: 170%;
         }
 
+        /* Informações do jogo */
         .content {
             padding: 20px;
         }
@@ -154,6 +192,7 @@
             margin: 0;
         }
 
+        /* Botão jogar */
         .btn-play {
             display: block;
             width: 100%;
@@ -245,8 +284,9 @@
         }
 
         @media (max-width: 400px) {
-            .box-3d-container {
-                width: 210px;
+            .case-3d {
+                width: 224px;
+                height: 314px;
             }
 
             #game-card {
@@ -265,13 +305,15 @@
 
     <div id="game-card">
 
-        <!-- Caixa 3D do Jogo Atari 2600 -->
+        <!-- Capa 3D estilo estojo com faixa panorâmica -->
         <div class="cartridge-wrapper" id="cartridge3d">
-            <div class="box-3d-container">
-                <img
-                    id="cover-img"
-                    alt="Caixa 3D Original Atari 2600 - Enduro (Activision)"
-                >
+            <div class="case-3d">
+                <div class="case-wrap-band">
+                    <img
+                        id="cover-img"
+                        alt="Enduro - Capa panorâmica Atari 2600"
+                    >
+                </div>
             </div>
         </div>
 
@@ -313,12 +355,10 @@
     </div>
 
     <script>
-        /* Imagem da caixa 3D do Atari 2600 (com fallback) */
+        /* Capa panorâmica do Enduro (com fallback) */
         const COVER_CANDIDATES = [
-            'watermarked_img_14086233372649595731.png',
-            'Gemini_Generated_Image_b37cd8f9737eb3ff.jpeg',
-            'watermarked_img_3019033087139677940.jpg',
-            'pixelcover.com.br_enduro_29_1.jpg'
+            'pixelcover.com.br_enduro_29_1.jpg',
+            'image_dcc452.png'
         ];
 
         const coverImg = document.getElementById('cover-img');
@@ -336,7 +376,7 @@
 
         loadCover();
 
-        /* Efeito 3D interativo da caixa */
+        /* Efeito 3D interativo do estojo */
         const card = document.getElementById('game-card');
         const cartridge = document.getElementById('cartridge3d');
 
@@ -345,11 +385,11 @@
             const x = e.clientX - rect.left - rect.width / 2;
             const y = e.clientY - rect.top - rect.height / 2;
 
-            const rotateX = (-y / 12).toFixed(2);
-            const rotateY = (x / 12).toFixed(2);
+            const rotateX = (-y / 14).toFixed(2);
+            const rotateY = (x / 14).toFixed(2);
 
             cartridge.style.transform =
-                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
         });
 
         card.addEventListener('mouseleave', () => {
@@ -376,7 +416,10 @@
 
         function setEmulatorStatus(msg) {
             const el = document.getElementById('emulator-status');
-            if (el) el.textContent = msg;
+            if (el) {
+                el.style.display = 'block';
+                el.textContent = msg;
+            }
         }
 
         async function resolveRomFile() {
@@ -384,12 +427,8 @@
                 const url = './' + encodeURI(candidate);
                 try {
                     const res = await fetch(url, { cache: 'no-store' });
-                    if (res.ok) {
-                        return candidate;
-                    }
-                } catch (_) {
-                    // Continua para o próximo candidato
-                }
+                    if (res.ok) return candidate;
+                } catch (_) {}
             }
             return null;
         }
@@ -401,7 +440,7 @@
             const foundRom = await resolveRomFile();
             if (!foundRom) {
                 cardStatus.textContent =
-                    'ROM não encontrada no repositório. Confirma se "Enduro (1983) (Activision) [!].a26" está na mesma pasta do index.html.';
+                    'ROM não encontrada. Confirma se "Enduro (1983) (Activision) [!].a26" está na mesma pasta do index.html.';
                 return;
             }
             cardStatus.textContent = '';
