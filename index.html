@@ -57,7 +57,6 @@
             perspective: 1100px;
         }
 
-        /* Cartão de visualização 3D da caixa do Atari 2600 */
         .cartridge-wrapper {
             width: 100%;
             padding: 24px 18px 16px 18px;
@@ -89,11 +88,10 @@
             display: block;
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
             border-radius: 10px;
         }
 
-        /* Efeito de brilho/reflexo dinâmico */
         .box-3d::after {
             content: '';
             position: absolute;
@@ -118,7 +116,6 @@
             left: 170%;
         }
 
-        /* Informações do jogo */
         .content {
             padding: 20px;
         }
@@ -157,7 +154,6 @@
             margin: 0;
         }
 
-        /* Botão jogar */
         .btn-play {
             display: block;
             width: 100%;
@@ -194,7 +190,6 @@
             word-break: break-word;
         }
 
-        /* Emulador */
         #game-container {
             display: none;
             position: fixed;
@@ -269,7 +264,6 @@
 
     <div id="game-card">
 
-        <!-- Caixa do Jogo em 3D do Atari 2600 -->
         <div class="cartridge-wrapper" id="cartridge3d">
             <div class="box-3d">
                 <img
@@ -279,7 +273,6 @@
             </div>
         </div>
 
-        <!-- Informações do jogo -->
         <div class="content">
 
             <h1>Enduro</h1>
@@ -309,7 +302,6 @@
         </div>
     </div>
 
-    <!-- Tela limpa do jogo -->
     <div id="game-container">
         <button id="exit-emulator-btn" type="button">← Voltar</button>
         <div id="game"></div>
@@ -317,17 +309,23 @@
     </div>
 
     <script>
-        /* Imagem da caixa original do Atari 2600 em 3D */
+        /* Prioriza o ficheiro presente no repositório Enduro-Atari */
         const COVER_CANDIDATES = [
+            'Gemini_Generated_Image_b37cd8f9737eb3ff.jpeg',
+            'Gemini_Generated_Image_b37cd8f9737eb3ff.jpg',
             'attachment_980d7b_4.jpg',
             '7fe15dcd30c6.jpg'
         ];
 
         const coverImg = document.getElementById('cover-img');
+        const cardStatus = document.getElementById('card-status');
         let coverIdx = 0;
 
         function loadCover() {
-            if (coverIdx >= COVER_CANDIDATES.length) return;
+            if (coverIdx >= COVER_CANDIDATES.length) {
+                cardStatus.textContent = 'Capa não encontrada na raiz do repositório.';
+                return;
+            }
             coverImg.src = './' + encodeURI(COVER_CANDIDATES[coverIdx]);
         }
 
@@ -396,7 +394,6 @@
         }
 
         async function launchEmulator(coreName = 'atari2600', cdnIndex = 0) {
-            const cardStatus = document.getElementById('card-status');
             cardStatus.textContent = 'A verificar ficheiro da ROM...';
 
             const foundRom = await resolveRomFile();
