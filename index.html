@@ -1,305 +1,472 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-pt">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enduro - Atari 2600 | Activision AX-026</title>
-  <style>
-    :root {
-      --bg-dark: #0b0f0c;
-      --card-bg: #141e17;
-      --activision-green: #2fb14e;
-      --neon-yellow: #e8e22e;
-      --accent-pink: #d1388b;
-      --text-main: #f1f5f2;
-      --text-muted: #b8c9bc;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Enduro - Atari 2600 - Kubo Touch</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #173620 0%, var(--bg-dark) 70%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.6;
-      padding: 24px 16px;
-    }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #121212;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 15px;
+            background: #1e1e1e;
+            z-index: 5;
+        }
 
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-      padding-bottom: 20px;
-      border-bottom: 3px solid var(--activision-green);
-    }
+        .badge {
+            background: #333333;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            border: 1px solid #555;
+        }
 
-    .brand {
-      font-size: 0.95rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--neon-yellow);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
+        #game-card {
+            width: 100%;
+            max-width: 460px;
+            margin: 80px 20px 20px 20px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            perspective: 1000px;
+        }
 
-    h1 {
-      font-size: clamp(2.4rem, 5vw, 4rem);
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 4px 18px rgba(47, 177, 78, 0.55);
-      margin-bottom: 8px;
-    }
+        /* Cartucho 3D Atari 2600 */
+        .cartridge-wrapper {
+            width: 100%;
+            padding: 24px 14px 16px 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
+            cursor: pointer;
+        }
 
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-    }
+        .atari-cart {
+            width: 248px;
+            height: 236px;
+            position: relative;
+            transform: translateZ(20px);
+            filter: drop-shadow(0 16px 22px rgba(0,0,0,0.85));
+            user-select: none;
+        }
 
-    .cover-section {
-      background-color: var(--card-bg);
-      border: 2px solid var(--activision-green);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-      margin-bottom: 28px;
-      text-align: center;
-    }
+        /* Alça / pega superior estilo Atari 2600 */
+        .atari-grip {
+            position: relative;
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(180deg, #2b2d30 0%, #191a1c 65%, #111214 100%);
+            border-top: 2px solid #484b50;
+            border-left: 2px solid #383b40;
+            border-right: 2px solid #0b0c0d;
+            border-radius: 10px 10px 2px 2px;
+            padding: 8px 14px 0 14px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.08);
+            z-index: 2;
+        }
 
-    .cover-wrapper {
-      overflow: hidden;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      background-color: #000;
-      cursor: zoom-in;
-      transition: transform 0.2s ease;
-    }
+        .atari-grip-ribs {
+            width: 100%;
+            height: 100%;
+            border-radius: 5px 5px 0 0;
+            background: repeating-linear-gradient(
+                90deg,
+                #121315 0px,
+                #121315 5px,
+                #2a2c30 5px,
+                #2a2c30 9px
+            );
+            border-top: 1px solid #090a0b;
+            opacity: 0.9;
+        }
 
-    .cover-wrapper img {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 75vh;
-      object-fit: contain;
-    }
+        /* Corpo principal do cartucho */
+        .atari-body {
+            position: relative;
+            width: 100%;
+            height: 162px;
+            background: linear-gradient(180deg, #222427 0%, #17181a 55%, #101113 100%);
+            border-left: 2px solid #34373c;
+            border-right: 2px solid #090a0b;
+            border-bottom: 2px solid #08090a;
+            padding: 12px 14px 10px 14px;
+            box-shadow:
+                inset 0 2px 3px rgba(255,255,255,0.07),
+                inset 0 -4px 8px rgba(0,0,0,0.65);
+            z-index: 2;
+        }
 
-    .cover-caption {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
+        /* Rótulo central (Activision / Enduro) */
+        .atari-label-box {
+            position: relative;
+            width: 100%;
+            height: 124px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #0b0e0c;
+            border: 1px solid #3b3e44;
+            box-shadow:
+                0 2px 5px rgba(0,0,0,0.65),
+                inset 0 0 0 1px rgba(255,255,255,0.12);
+        }
 
-    .details-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      margin-bottom: 28px;
-    }
+        .atari-label-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 82% 45%;
+            display: block;
+            filter: contrast(1.05) saturate(1.08);
+        }
 
-    .card {
-      background-color: var(--card-bg);
-      border: 1px solid rgba(47, 177, 78, 0.45);
-      border-left: 5px solid var(--activision-green);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    }
+        .atari-label-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,0.24),
+                transparent
+            );
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+            z-index: 3;
+            pointer-events: none;
+        }
 
-    .card h2 {
-      font-size: 1.15rem;
-      color: var(--neon-yellow);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 12px;
-    }
+        .atari-cart:hover .atari-label-box::after {
+            left: 160%;
+        }
 
-    .info-list {
-      list-style: none;
-    }
+        /* Trilhos laterais de encaixe */
+        .atari-rail {
+            position: absolute;
+            top: 52px;
+            width: 6px;
+            height: 162px;
+            background: linear-gradient(180deg, #2d3035 0%, #141517 100%);
+            z-index: 1;
+        }
 
-    .info-list li {
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.95rem;
-    }
+        .atari-rail.left {
+            left: -4px;
+            border-radius: 3px 0 0 3px;
+        }
 
-    .info-list li:last-child {
-      border-bottom: none;
-    }
+        .atari-rail.right {
+            right: -4px;
+            border-radius: 0 3px 3px 0;
+        }
 
-    .info-label {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+        /* Base inferior / conector da placa */
+        .atari-pcb-lip {
+            width: 214px;
+            height: 22px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #161719 0%, #0b0c0d 100%);
+            border-left: 2px solid #2b2d31;
+            border-right: 2px solid #2b2d31;
+            border-bottom: 2px solid #050506;
+            border-radius: 0 0 5px 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+        }
 
-    .quote-text {
-      color: var(--text-main);
-      font-size: 0.96rem;
-    }
+        .atari-pcb-notch {
+            width: 14px;
+            height: 7px;
+            background: #2f3238;
+            border-radius: 1px;
+        }
 
-    .rom-box {
-      background: linear-gradient(135deg, #1b281f 0%, #101712 100%);
-      border: 1px dashed var(--accent-pink);
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-bottom: 28px;
-    }
+        /* Informações */
+        .content {
+            padding: 20px;
+        }
 
-    .rom-box h2 {
-      color: var(--accent-pink);
-      font-size: 1.05rem;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 22px;
+            color: #2fb14e;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
 
-    .rom-box p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
+        .meta-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #aaa;
+        }
 
-    /* Modal de Zoom da Capa */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.92);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      cursor: zoom-out;
-    }
+        .description {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
 
-    .modal.active {
-      display: flex;
-    }
+        .details {
+            font-size: 13px;
+            color: #bbb;
+            margin-bottom: 20px;
+        }
 
-    .modal img {
-      max-width: 96vw;
-      max-height: 92vh;
-      border-radius: 6px;
-      box-shadow: 0 0 40px rgba(47, 177, 78, 0.35);
-    }
+        .details ul {
+            padding-left: 20px;
+            margin: 0;
+        }
 
-    footer {
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-  </style>
+        /* Botão jogar */
+        .btn-play {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #279641;
+            color: #fff;
+            border: 1px solid #2fb14e;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            text-align: center;
+            outline: none;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-play:hover {
+            background: #1f7d35;
+            transform: translateY(-2px);
+        }
+
+        .btn-play:active {
+            background: #186429;
+            transform: translateY(0);
+        }
+
+        /* Emulador */
+        #game-container {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 99999;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+
+        @media (max-width: 400px) {
+            .atari-cart {
+                transform: scale(0.86) translateZ(20px);
+            }
+
+            #game-card {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">Activision Presents • AX-026</div>
-      <h1>Enduro</h1>
-      <p class="subtitle">Video Game Cartridge for the Atari® 2600™ Video Computer System™</p>
+
+    <header id="header-bar">
+        <span class="badge">KUBO TOUCH</span>
     </header>
 
-    <main>
-      <section class="cover-section">
-        <div class="cover-wrapper" id="coverTrigger" title="Clique para ampliar a capa">
-          <img
-            src="pixelcover.com.br_enduro_29_1.jpg"
-            alt="Capa completa do jogo Enduro para Atari 2600 da Activision"
-          />
+    <div id="game-card">
+
+        <!-- Cartucho Atari 2600 -->
+        <div class="cartridge-wrapper" id="cartridge3d">
+            <div class="atari-cart">
+                <div class="atari-rail left"></div>
+                <div class="atari-rail right"></div>
+
+                <div class="atari-grip">
+                    <div class="atari-grip-ribs"></div>
+                </div>
+
+                <div class="atari-body">
+                    <div class="atari-label-box">
+                        <img
+                            id="cover-img"
+                            alt="Capa Enduro - Atari 2600"
+                        >
+                    </div>
+                </div>
+
+                <div class="atari-pcb-lip">
+                    <div class="atari-pcb-notch"></div>
+                    <div class="atari-pcb-notch"></div>
+                </div>
+            </div>
         </div>
-        <p class="cover-caption">
-          Arte completa da caixa (verso, lombada e frente) — clique na imagem para ampliar.
-        </p>
-      </section>
 
-      <section class="details-grid">
-        <article class="card">
-          <h2>Ficha Técnica</h2>
-          <ul class="info-list">
-            <li><span class="info-label">Plataforma</span><span>Atari 2600 / VCS</span></li>
-            <li><span class="info-label">Publicadora</span><span>Activision, Inc.</span></li>
-            <li><span class="info-label">Código do Cartucho</span><span>AX-026</span></li>
-            <li><span class="info-label">Designer</span><span>Larry Miller</span></li>
-            <li><span class="info-label">Ano</span><span>1983</span></li>
-            <li><span class="info-label">Jogadores</span><span>1 piloto por vez</span></li>
-            <li><span class="info-label">Controle</span><span>Joystick Controller</span></li>
-          </ul>
-        </article>
+        <!-- Informações do jogo -->
+        <div class="content">
 
-        <article class="card">
-          <h2>Descrição da Pista</h2>
-          <p class="quote-text">
-            Circuito de resistência implacável: do amanhecer até a calada da noite.
-            Das areias escaldantes do deserto de Baja às planícies geladas de Montana.
-            Das curvas fechadas do Tennessee à neblina de visibilidade zero da Nova Inglaterra.
-            E de volta. Não há linha de chegada.
-          </p>
-        </article>
+            <h1>Enduro (AX-026)</h1>
 
-        <article class="card">
-          <h2>Qualificações e Carro</h2>
-          <p class="quote-text">
-            <strong>Piloto:</strong> Você nunca teme, nunca dorme. Seu único objetivo é quebrar
-            o próprio recorde e deixar os adversários no retrovisor.
-          </p>
-          <p class="quote-text" style="margin-top: 10px;">
-            <strong>Carro:</strong> Robusto como um tanque, rápido como um jato. Baixo, potente
-            e com resposta imediata. A corrida está pronta. E você?
-          </p>
-        </article>
-      </section>
+            <div class="meta-info">
+                <span>🎮 1 Jogador</span>
+                <span>🕹️ Atari 2600</span>
+                <span>🏁 Activision</span>
+            </div>
 
-      <section class="rom-box">
-        <h2>Nota sobre o Arquivo do Jogo (ROM)</h2>
-        <p>
-          O segundo anexo enviado contém dados binários da ROM do cartucho (em formato ilegível como texto).
-          Para executar o jogo diretamente no navegador, mantenha o arquivo <code>.bin</code> ou <code>.a26</code>
-          original em sua pasta e carregue-o em um emulador web de Atari 2600 (como o Javatari ou RetroArch).
-        </p>
-      </section>
-    </main>
+            <p class="description">
+                Encara um circuito de resistência do amanhecer até à noite, atravessando desertos, estradas geladas, curvas fechadas e nevoeiro sem linha de chegada.
+            </p>
 
-    <footer>
-      <p>© 1983 Activision, Inc. • Atari 2600 e Video Computer System são marcas registradas da ATARI, Inc.</p>
-    </footer>
-  </div>
+            <div class="details">
+                <ul>
+                    <li><strong>🕹️ Género:</strong> Corrida / Endurance</li>
+                </ul>
+            </div>
 
-  <!-- Modal de ampliação da capa -->
-  <div class="modal" id="imageModal" aria-hidden="true">
-    <img src="pixelcover.com.br_enduro_29_1.jpg" alt="Capa de Enduro ampliada" />
-  </div>
+            <button id="play-btn" class="btn-play">
+                JOGAR AGORA
+            </button>
 
-  <script>
-    const trigger = document.getElementById('coverTrigger');
-    const modal = document.getElementById('imageModal');
+        </div>
+    </div>
 
-    trigger.addEventListener('click', () => {
-      modal.classList.add('active');
-      modal.setAttribute('aria-hidden', 'false');
-    });
+    <!-- Tela limpa do jogo -->
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
 
-    modal.addEventListener('click', () => {
-      modal.classList.remove('active');
-      modal.setAttribute('aria-hidden', 'true');
-    });
+    <script>
+        /* Capa do jogo */
+        const COVER_FILE = 'pixelcover.com.br_enduro_29_1.jpg';
+        document.getElementById('cover-img').src = './' + encodeURI(COVER_FILE);
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && modal.classList.contains('active')) {
-        modal.classList.remove('active');
-        modal.setAttribute('aria-hidden', 'true');
-      }
-    });
-  </script>
+        /* Efeito 3D do cartucho */
+        const card = document.getElementById('game-card');
+        const cartridge = document.getElementById('cartridge3d');
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+
+            const rotateX = (-y / 14).toFixed(2);
+            const rotateY = (x / 14).toFixed(2);
+
+            cartridge.style.transform =
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            cartridge.style.transform =
+                `rotateX(0deg) rotateY(0deg) scale(1)`;
+            cartridge.style.transition = 'transform 0.5s ease';
+        });
+
+        card.addEventListener('mouseenter', () => {
+            cartridge.style.transition = 'none';
+        });
+
+        /* Configuração dos ficheiros do repositório */
+        const ROM_FILE = 'Enduro (1983) (Activision) [!].a26';
+
+        const CDN_BASES = [
+            'https://cdn.emulatorjs.org/stable/data/',
+            'https://cdn.emulatorjs.org/latest/data/'
+        ];
+
+        function launchEmulator(coreName = 'atari2600', cdnIndex = 0) {
+            document.getElementById('header-bar').style.display = 'none';
+            document.getElementById('game-card').style.display = 'none';
+
+            const container = document.getElementById('game-container');
+            const gameDiv = document.getElementById('game');
+            container.style.display = 'block';
+            gameDiv.innerHTML = '';
+
+            const oldLoader = document.getElementById('ejs-loader-script');
+            if (oldLoader) oldLoader.remove();
+
+            Object.keys(window).forEach((key) => {
+                if (key.startsWith('EJS_')) {
+                    delete window[key];
+                }
+            });
+
+            window.EJS_player = '#game';
+            window.EJS_core = coreName;
+            window.EJS_gameName = 'Enduro';
+            window.EJS_color = '#2fb14e';
+            window.EJS_startOnLoaded = true;
+            window.EJS_pathtodata = CDN_BASES[cdnIndex] || CDN_BASES[0];
+            window.EJS_gameUrl = encodeURI(ROM_FILE);
+
+            const script = document.createElement('script');
+            script.id = 'ejs-loader-script';
+            script.src = window.EJS_pathtodata + 'loader.js';
+            script.async = true;
+
+            script.onerror = () => {
+                if (cdnIndex + 1 < CDN_BASES.length) {
+                    launchEmulator(coreName, cdnIndex + 1);
+                }
+            };
+
+            document.body.appendChild(script);
+        }
+
+        document.getElementById('play-btn').addEventListener('click', function() {
+            launchEmulator('atari2600', 0);
+        });
+    </script>
+
 </body>
 </html>
